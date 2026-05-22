@@ -1,8 +1,6 @@
 import type { Route } from '@/types';
 import { ViewType } from '@/types';
-import cache from '@/utils/cache';
-import parser from '@/utils/rss-parser';
-import { parseDate } from '@/utils/parse-date';
+import { proxyFeed } from './_shared';
 
 interface FeedDef {
     name: string;
@@ -33,30 +31,7 @@ async function handler(ctx) {
         const available = Object.keys(FEEDS).sort().join(', ');
         throw new Error(`Unknown native source slug "${slug}". Available: ${available}`);
     }
-
-    const parsed = await cache.tryGet(`native:${slug}`, async () => {
-        const result = await parser.parseURL(feed.url);
-        return {
-            title: result.title,
-            link: result.link,
-            description: result.description,
-            items: (result.items || []).map((it: any) => ({
-                title: it.title || '',
-                link: it.link,
-                description: it['content:encoded'] || it.content || it.contentSnippet || it.description || '',
-                pubDate: it.isoDate ? parseDate(it.isoDate) : undefined,
-                author: it.creator || it.author,
-                guid: it.guid || it.link,
-            })),
-        };
-    });
-
-    return {
-        title: parsed?.title || feed.name,
-        link: parsed?.link || feed.url,
-        description: parsed?.description || `Native RSS proxy: ${feed.name}`,
-        item: parsed?.items || [],
-    };
+    return await proxyFeed(`native:${slug}`, feed.url, feed.name);
 }
 
 export const route: Route = {
@@ -77,12 +52,14 @@ export const route: Route = {
         supportPodcast: false,
         supportScihub: false,
     },
-    name: 'Native RSS Proxy',
+    name: 'Native RSS Proxy (fixed slugs)',
     maintainers: ['arucil'],
     handler,
     description: `Slim pass-through for native RSS/Atom feeds whose dedicated RSSHub routes were removed from master or never existed.
 
 Available slugs: ${Object.keys(FEEDS).sort().join(', ')}.
+
+For templated sources see also: \`/native/substack/:handle\`, \`/native/github-releases/:owner/:repo\`, \`/native/youtube/:channel_id\`, \`/native/reddit/:sub\`.
 
 Example: \`/native/lobsters?format=json\` returns Lobsters top stories as JSON Feed.`,
 };
