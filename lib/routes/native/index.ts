@@ -59,7 +59,7 @@ export const route: Route = {
 
 Available slugs: ${Object.keys(FEEDS).sort().join(', ')}.
 
-For templated sources see also: \`/native/substack/:handle\`, \`/native/github-releases/:owner/:repo\`, \`/native/youtube/:channel_id\`, \`/native/reddit/:sub\`.
+For templated sources see also: \`/native/substack/:handle\`, \`/native/github-releases/:owner/:repo\`, \`/native/reddit/:sub\`.
 
 Example: \`/native/lobsters?format=json\` returns Lobsters top stories as JSON Feed.`,
 };
